@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function BottomBar({ selectedYears, setSelectedYears, onPush, isGenerating, onShowShortcuts, gitEmail, showPreview, setShowPreview, ghUsername, onViewProfile, appVersion }) {
-  const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
+  const years = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
 
   const toggleYear = (year) => {
     setSelectedYears((prev) => {

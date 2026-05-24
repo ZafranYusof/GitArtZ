@@ -861,6 +861,339 @@ function generateSnowflake() {
   return grid;
 }
 
+// --- NEW PATTERNS ---
+
+// Sword pattern
+function generateSword() {
+  const grid = emptyGrid();
+  const centerCol = 25;
+  for (let r = 0; r < 5; r++) {
+    grid[r][centerCol] = 4;
+    if (r > 0 && r < 4) { grid[r][centerCol-1] = 2; grid[r][centerCol+1] = 2; }
+  }
+  for (let c = centerCol-3; c <= centerCol+3; c++) { if (c >= 0 && c < GRID_COLS) grid[5][c] = 4; }
+  grid[6][centerCol] = 3;
+  return grid;
+}
+
+// Crown pattern
+function generateCrown() {
+  const grid = emptyGrid();
+  const crown = [
+    [0,1,0,1,0,1,0,1,0],
+    [0,1,1,1,1,1,1,1,0],
+    [0,1,1,1,1,1,1,1,0],
+    [1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1],
+    [0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0],
+  ];
+  const startCol = Math.floor((GRID_COLS - 9) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (crown[r][c]) grid[r][startCol + c] = r < 2 ? 4 : 3;
+    }
+  }
+  grid[0][startCol+1] = 4; grid[0][startCol+3] = 4; grid[0][startCol+5] = 4; grid[0][startCol+7] = 4;
+  return grid;
+}
+
+// Music notes
+function generateMusic() {
+  const grid = emptyGrid();
+  const notePositions = [5, 13, 21, 29, 37, 45];
+  for (let i = 0; i < notePositions.length; i++) {
+    const col = notePositions[i];
+    const baseRow = (i % 2 === 0) ? 5 : 4;
+    grid[baseRow][col] = 4; grid[baseRow][col+1] = 4;
+    for (let r = baseRow - 3; r < baseRow; r++) { if (r >= 0) grid[r][col+1] = 3; }
+    if (baseRow - 3 >= 0 && col+2 < GRID_COLS) grid[baseRow-3][col+2] = 2;
+    if (baseRow - 2 >= 0 && col+2 < GRID_COLS) grid[baseRow-2][col+2] = 2;
+  }
+  for (let col = 0; col < GRID_COLS; col++) {
+    if (grid[2][col] === 0) grid[2][col] = 1;
+    if (grid[4][col] === 0) grid[4][col] = 1;
+    if (grid[6][col] === 0) grid[6][col] = 1;
+  }
+  return grid;
+}
+
+// Lightning bolt
+function generateLightning() {
+  const grid = emptyGrid();
+  const bolts = [12, 26, 40];
+  for (const startCol of bolts) {
+    const path = [[0,2],[0,3],[1,2],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5],[6,5]];
+    for (const [r, c] of path) {
+      const gc = startCol + c;
+      if (r < GRID_ROWS && gc < GRID_COLS) grid[r][gc] = 4;
+    }
+    for (const [r, c] of path) {
+      const gc = startCol + c;
+      if (gc-1 >= 0 && grid[r][gc-1] === 0) grid[r][gc-1] = 1;
+      if (gc+1 < GRID_COLS && grid[r][gc+1] === 0) grid[r][gc+1] = 1;
+    }
+  }
+  return grid;
+}
+
+// Mountain landscape
+function generateMountains() {
+  const grid = emptyGrid();
+  const peaks = [{col: 10, height: 6}, {col: 20, height: 5}, {col: 32, height: 7}, {col: 44, height: 5}];
+  for (const peak of peaks) {
+    for (let r = GRID_ROWS - 1; r >= GRID_ROWS - peak.height && r >= 0; r--) {
+      const width = (GRID_ROWS - 1 - r);
+      for (let c = peak.col - width; c <= peak.col + width; c++) {
+        if (c >= 0 && c < GRID_COLS && grid[r][c] === 0) {
+          const distFromPeak = Math.abs(c - peak.col);
+          grid[r][c] = Math.max(1, 4 - distFromPeak);
+        }
+      }
+    }
+  }
+  for (const peak of peaks) {
+    if (GRID_ROWS - peak.height >= 0) grid[GRID_ROWS - peak.height][peak.col] = 4;
+    if (GRID_ROWS - peak.height + 1 < GRID_ROWS) {
+      grid[GRID_ROWS - peak.height + 1][peak.col] = 4;
+      if (peak.col-1 >= 0) grid[GRID_ROWS - peak.height + 1][peak.col-1] = 4;
+      if (peak.col+1 < GRID_COLS) grid[GRID_ROWS - peak.height + 1][peak.col+1] = 4;
+    }
+  }
+  return grid;
+}
+
+// Cityscape skyline
+function generateCityscape() {
+  const grid = emptyGrid();
+  const buildings = [
+    {col: 3, width: 3, height: 5}, {col: 7, width: 2, height: 3},
+    {col: 10, width: 4, height: 6}, {col: 15, width: 2, height: 4},
+    {col: 18, width: 3, height: 7}, {col: 22, width: 2, height: 3},
+    {col: 25, width: 4, height: 5}, {col: 30, width: 2, height: 4},
+    {col: 33, width: 3, height: 6}, {col: 37, width: 2, height: 3},
+    {col: 40, width: 4, height: 5}, {col: 45, width: 3, height: 7},
+    {col: 49, width: 2, height: 4},
+  ];
+  for (const b of buildings) {
+    for (let r = GRID_ROWS - 1; r >= GRID_ROWS - b.height && r >= 0; r--) {
+      for (let c = b.col; c < b.col + b.width && c < GRID_COLS; c++) {
+        grid[r][c] = (r === GRID_ROWS - b.height) ? 4 : 3;
+      }
+    }
+    for (let r = GRID_ROWS - b.height + 1; r < GRID_ROWS - 1; r += 2) {
+      for (let c = b.col; c < b.col + b.width && c < GRID_COLS; c += 2) {
+        if (grid[r][c] === 3) grid[r][c] = 4;
+      }
+    }
+  }
+  return grid;
+}
+
+// Cat silhouette
+function generateCat() {
+  const grid = emptyGrid();
+  const cat = [
+    [1,0,0,0,0,0,1,0,0],
+    [1,1,0,0,0,1,1,0,0],
+    [1,1,1,1,1,1,1,0,0],
+    [1,0,1,1,1,0,1,0,0],
+    [1,1,1,1,1,1,1,0,0],
+    [0,1,1,1,1,1,0,0,0],
+    [0,0,1,0,1,0,0,1,1],
+  ];
+  const startCol = Math.floor((GRID_COLS - 9) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (cat[r][c]) grid[r][startCol + c] = 4;
+    }
+  }
+  grid[5][startCol+7] = 3; grid[5][startCol+8] = 3; grid[6][startCol+7] = 3;
+  return grid;
+}
+
+// Tetris blocks
+function generateTetris() {
+  const grid = emptyGrid();
+  const pieces = [
+    {shape: [[1,1,1],[0,1,0]], col: 3, row: 0, level: 4},
+    {shape: [[1,0],[1,0],[1,1]], col: 10, row: 1, level: 3},
+    {shape: [[0,1,1],[1,1,0]], col: 16, row: 3, level: 4},
+    {shape: [[1,1],[1,1]], col: 22, row: 4, level: 3},
+    {shape: [[1,1,1,1]], col: 28, row: 2, level: 4},
+    {shape: [[1,1,0],[0,1,1]], col: 35, row: 0, level: 3},
+    {shape: [[0,1],[0,1],[1,1]], col: 41, row: 2, level: 4},
+    {shape: [[0,1],[1,1],[0,1]], col: 47, row: 1, level: 3},
+  ];
+  for (const piece of pieces) {
+    for (let r = 0; r < piece.shape.length; r++) {
+      for (let c = 0; c < piece.shape[r].length; c++) {
+        if (piece.shape[r][c]) {
+          const gr = piece.row + r; const gc = piece.col + c;
+          if (gr < GRID_ROWS && gc < GRID_COLS) grid[gr][gc] = piece.level;
+        }
+      }
+    }
+  }
+  for (let c = 0; c < GRID_COLS; c++) grid[GRID_ROWS-1][c] = 1;
+  return grid;
+}
+
+// Smiley face
+function generateSmiley() {
+  const grid = emptyGrid();
+  const face = [
+    [0,0,1,1,1,1,1,0,0],
+    [0,1,1,1,1,1,1,1,0],
+    [1,1,0,1,1,1,0,1,1],
+    [1,1,1,1,1,1,1,1,1],
+    [1,0,1,1,1,1,1,0,1],
+    [0,1,0,1,1,1,0,1,0],
+    [0,0,1,1,1,1,1,0,0],
+  ];
+  const startCol = Math.floor((GRID_COLS - 9) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (face[r][c]) grid[r][startCol + c] = 4;
+    }
+  }
+  grid[2][startCol+2] = 0; grid[2][startCol+6] = 0;
+  grid[4][startCol+1] = 0; grid[5][startCol+2] = 0; grid[5][startCol+6] = 0; grid[4][startCol+7] = 0;
+  return grid;
+}
+
+// Yin Yang
+function generateYinYang() {
+  const grid = emptyGrid();
+  const centerR = 3, centerC = 25;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const dy = r - centerR; const dx = (c - centerC) * 0.45;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist <= 3.2) grid[r][c] = c <= centerC ? 4 : 2;
+    }
+  }
+  grid[1][centerC-1] = 2; grid[1][centerC] = 2;
+  grid[5][centerC] = 4; grid[5][centerC+1] = 4;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    const c = centerC + Math.round(Math.sin(r * 0.9) * 1.5);
+    if (c >= 0 && c < GRID_COLS) grid[r][c] = 3;
+  }
+  return grid;
+}
+
+// Mushroom (Mario)
+function generateMushroom() {
+  const grid = emptyGrid();
+  const mush = [
+    [0,0,1,1,1,1,1,0,0],
+    [0,1,4,4,1,4,4,1,0],
+    [1,4,4,4,1,4,4,4,1],
+    [1,1,1,1,1,1,1,1,1],
+    [0,1,0,1,1,1,0,1,0],
+    [0,1,0,1,1,1,0,1,0],
+    [0,0,1,1,0,1,1,0,0],
+  ];
+  const startCol = Math.floor((GRID_COLS - 9) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (mush[r][c] === 1) grid[r][startCol + c] = 3;
+      else if (mush[r][c] === 4) grid[r][startCol + c] = 4;
+    }
+  }
+  return grid;
+}
+
+// Radar / concentric rings
+function generateRadar() {
+  const grid = emptyGrid();
+  const centerR = 3, centerC = 25;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const dy = r - centerR; const dx = (c - centerC) * 0.35;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      const ring = Math.floor(dist) % 4;
+      if (ring === 0) grid[r][c] = 4;
+      else if (ring === 1) grid[r][c] = 2;
+      else if (ring === 2) grid[r][c] = 1;
+    }
+  }
+  for (let r = 0; r <= centerR; r++) {
+    for (let c = centerC; c < GRID_COLS; c++) {
+      if (grid[r][c] > 0) grid[r][c] = Math.min(4, grid[r][c] + 1);
+    }
+  }
+  return grid;
+}
+
+// Gamepad controller
+function generateGamepad() {
+  const grid = emptyGrid();
+  const pad = [
+    [0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],
+    [0,1,1,0,1,0,1,1,1,0,1,0,1,1,0],
+    [0,1,0,1,1,1,0,1,0,1,0,1,0,1,0],
+    [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+  ];
+  const startCol = Math.floor((GRID_COLS - 15) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 15; c++) {
+      if (pad[r][c]) grid[r][startCol + c] = (r >= 2 && r <= 4) ? 4 : 3;
+    }
+  }
+  return grid;
+}
+
+// Coffee cup
+function generateCoffee() {
+  const grid = emptyGrid();
+  const cup = [
+    [0,1,0,1,0,1,0,0,0],
+    [0,0,0,0,0,0,0,0,0],
+    [1,1,1,1,1,1,1,1,0],
+    [1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1],
+    [0,1,1,1,1,1,1,0,1],
+    [0,0,1,1,1,1,0,0,0],
+  ];
+  const startCol = Math.floor((GRID_COLS - 9) / 2);
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (cup[r][c]) {
+        if (r === 0) grid[r][startCol + c] = 2;
+        else if (r >= 2 && r <= 4 && c >= 1 && c <= 6) grid[r][startCol + c] = 4;
+        else grid[r][startCol + c] = 3;
+      }
+    }
+  }
+  return grid;
+}
+
+// Planet with ring
+function generatePlanet() {
+  const grid = emptyGrid();
+  const centerR = 3, centerC = 25;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const dy = r - centerR; const dx = (c - centerC) * 0.5;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist <= 2.2) grid[r][c] = 4;
+      else if (dist <= 2.8) grid[r][c] = 3;
+    }
+  }
+  for (let i = -8; i <= 8; i++) {
+    const c = centerC + i;
+    const r = centerR + Math.round(i * 0.25);
+    if (r >= 0 && r < GRID_ROWS && c >= 0 && c < GRID_COLS && grid[r][c] === 0) grid[r][c] = 2;
+    const r2 = r + 1;
+    if (r2 >= 0 && r2 < GRID_ROWS && c >= 0 && c < GRID_COLS && grid[r2][c] === 0) grid[r2][c] = 1;
+  }
+  return grid;
+}
+
 export const patterns = {
   heart: generateHeart(),
   star: generateStar(),
@@ -899,6 +1232,22 @@ export const patterns = {
   halloween: generateHalloween(),
   christmasTree: generateChristmasTree(),
   snowflake: generateSnowflake(),
+  // New patterns
+  sword: generateSword(),
+  crown: generateCrown(),
+  music: generateMusic(),
+  lightning: generateLightning(),
+  mountains: generateMountains(),
+  cityscape: generateCityscape(),
+  cat: generateCat(),
+  tetris: generateTetris(),
+  smiley: generateSmiley(),
+  yinYang: generateYinYang(),
+  mushroom: generateMushroom(),
+  radar: generateRadar(),
+  gamepad: generateGamepad(),
+  coffee: generateCoffee(),
+  planet: generatePlanet(),
 };
 
 export const patternNames = {
@@ -939,6 +1288,22 @@ export const patternNames = {
   halloween: '🎃 Halloween',
   christmasTree: '🎄 Christmas Tree',
   snowflake: '❄️ Snowflake',
+  // New patterns
+  sword: '⚔️ Sword',
+  crown: '👑 Crown',
+  music: '🎵 Music Notes',
+  lightning: '⚡ Lightning',
+  mountains: '🏔️ Mountains',
+  cityscape: '🌃 Cityscape',
+  cat: '🐱 Cat',
+  tetris: '🧱 Tetris',
+  smiley: '😊 Smiley',
+  yinYang: '☯️ Yin Yang',
+  mushroom: '🍄 Mushroom',
+  radar: '📡 Radar',
+  gamepad: '🎮 Gamepad',
+  coffee: '☕ Coffee',
+  planet: '🪐 Planet',
 };
 
 // Seasonal suggestions by month

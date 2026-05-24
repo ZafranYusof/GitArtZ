@@ -1,6 +1,6 @@
 {
   "name": "gitart",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Desktop app to create GitHub contribution graph art",
   "main": "src/main/main.js",
   "scripts": {
